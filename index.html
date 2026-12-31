@@ -502,7 +502,8 @@
         <div class="field">
           <span>สไตล์เสียงประกอบ</span>
           <select id="inpMusicMode">
-            <option value="musicbox">🎵 กล่องดนตรีโรแมนติก (ในตัว ไม่ต้องใช้ไฟล์)</option>
+            <option value="song">🎶 เพลงพิเศษของคุณ (ค่าเริ่มต้น)</option>
+            <option value="musicbox">🎵 กล่องดนตรีโรแมนติก (ในตัว)</option>
             <option value="piano">🎹 เปียโนอบอุ่นนุ่มนวล (ในตัว)</option>
             <option value="custom">🔗 ใช้ลิงก์ไฟล์เพลง MP3 ของตัวเอง</option>
             <option value="none">🔇 เฉพาะเอฟเฟกต์เสียง (ไม่มีดนตรี)</option>
@@ -541,6 +542,9 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Built-in Romantic Song Player -->
+  <audio id="bgmPlayer" src="assets/bgm.m4a" preload="auto" loop playsinline></audio>
 
   <!-- Scripts -->
   <script defer src="js/themes.js"></script>

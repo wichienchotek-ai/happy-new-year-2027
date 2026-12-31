@@ -9,10 +9,11 @@ class LoveAudioEngine {
     this.ctx = null;
     this.masterGain = null;
     this.enabled = true;
-    this.musicMode = "musicbox";
+    this.musicMode = "song";
     this.fireworkSound = "classic";
     this.customUrl = "";
     this.customAudio = null;
+    this.bgmEl = null;
     this.melodyTimer = null;
     this.stepIndex = 0;
     this.isPlayingMusic = false;
@@ -35,20 +36,39 @@ class LoveAudioEngine {
   }
 
   setConfig(musicMode, customUrl, fireworkSound) {
-    const changed = this.musicMode !== musicMode || this.customUrl !== customUrl;
-    this.musicMode = musicMode || "musicbox";
+    const nextMode = musicMode || "song";
+    const nextUrl = (customUrl || "").trim();
+    const changed = this.musicMode !== nextMode || this.customUrl !== nextUrl;
+    this.musicMode = nextMode;
     this.fireworkSound = fireworkSound || "classic";
-    this.customUrl = (customUrl || "").trim();
+    this.customUrl = nextUrl;
     if (changed && this.isPlayingMusic) {
       this.stopMusic();
       if (this.enabled) this.startMusic();
     }
   }
 
+  getBgmElement() {
+    if (!this.bgmEl) {
+      this.bgmEl = document.getElementById("bgmPlayer");
+    }
+    return this.bgmEl;
+  }
+
   setEnabled(flag) {
     this.enabled = Boolean(flag);
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(this.enabled ? 0.62 : 0, this.ctx.currentTime, 0.08);
+    }
+    const bgm = this.getBgmElement();
+    if (bgm) {
+      if (this.enabled && this.musicMode === "song") {
+        bgm.volume = 0.72;
+        bgm.play().catch(() => {});
+        this.isPlayingMusic = true;
+      } else {
+        bgm.pause();
+      }
     }
     if (this.customAudio) {
       if (this.enabled && this.musicMode === "custom") {
@@ -66,8 +86,15 @@ class LoveAudioEngine {
 
   unlockAndStart() {
     this.ensureContext();
-    if (this.enabled && !this.isPlayingMusic) {
-      this.startMusic();
+    if (this.enabled) {
+      if (this.musicMode === "song") {
+        const bgm = this.getBgmElement();
+        if (bgm && bgm.paused) {
+          this.startMusic();
+        }
+      } else if (!this.isPlayingMusic) {
+        this.startMusic();
+      }
     }
   }
 
@@ -75,11 +102,30 @@ class LoveAudioEngine {
     if (!this.enabled || this.musicMode === "none") return;
     this.stopMusic();
 
+    if (this.musicMode === "song") {
+      const bgm = this.getBgmElement();
+      if (bgm) {
+        bgm.volume = 0.72;
+        bgm.loop = true;
+        const p = bgm.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            this.isPlayingMusic = true;
+          }).catch(() => {
+            this.isPlayingMusic = false;
+          });
+        } else {
+          this.isPlayingMusic = true;
+        }
+        return;
+      }
+    }
+
     if (this.musicMode === "custom" && this.customUrl) {
       try {
         this.customAudio = new Audio(this.customUrl);
         this.customAudio.loop = true;
-        this.customAudio.volume = 0.55;
+        this.customAudio.volume = 0.65;
         this.customAudio.play().catch(() => {});
         this.isPlayingMusic = true;
         return;
@@ -135,6 +181,10 @@ class LoveAudioEngine {
     if (this.melodyTimer) {
       clearInterval(this.melodyTimer);
       this.melodyTimer = null;
+    }
+    const bgm = this.getBgmElement();
+    if (bgm && !bgm.paused) {
+      bgm.pause();
     }
     if (this.customAudio) {
       this.customAudio.pause();

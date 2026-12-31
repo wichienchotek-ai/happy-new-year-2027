@@ -813,19 +813,19 @@
       const backdrop = clone.querySelector("#studioBackdrop");
       if (backdrop) backdrop.classList.add("is-hidden");
 
-      // Inline local asset images as base64 data URLs so standalone HTML is 100% self-contained
-      const imgs = Array.from(clone.querySelectorAll('img[src^="assets/"]'));
+      // Inline local asset images & audio as base64 data URLs so standalone HTML is 100% self-contained
+      const mediaEls = Array.from(clone.querySelectorAll('img[src^="assets/"], audio[src^="assets/"]'));
       await Promise.all(
-        imgs.map(async (img) => {
+        mediaEls.map(async (el) => {
           try {
-            const resp = await fetch(img.getAttribute("src"));
+            const resp = await fetch(el.getAttribute("src"));
             const blob = await resp.blob();
             const dataUrl = await new Promise((resolve) => {
               const reader = new FileReader();
               reader.onloadend = () => resolve(reader.result);
               reader.readAsDataURL(blob);
             });
-            img.setAttribute("src", dataUrl);
+            el.setAttribute("src", dataUrl);
           } catch (_) {}
         })
       );
@@ -866,7 +866,11 @@
     }
   });
 
-  /* ==================== TAP SKY TO LAUNCH EXTRA FIREWORKS ==================== */
+  /* ==================== TAP SKY TO LAUNCH EXTRA FIREWORKS & UNLOCK AUDIO ==================== */
+
+  document.addEventListener("pointerdown", () => {
+    unlockAudioOnce();
+  }, { passive: true });
 
   stage.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button, a, input, textarea, select, .calendar-page--current, .scroll-paper")) {

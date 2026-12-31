@@ -34,7 +34,7 @@ window.LOVE_THEMES = {
     letterSig: "รักนะ จากเค้า",
     finaleTitle: "Happy New Year 2027",
     finaleSub: "ปีนี้ก็อยู่ด้วยกันนะ",
-    musicMode: "musicbox",
+    musicMode: "song",
     fireworkSound: "classic",
     audioUrl: "",
     hideStudio: true
@@ -70,7 +70,7 @@ window.LOVE_THEMES = {
     letterSig: "รักเธอที่สุด จากเค้า",
     finaleTitle: "Happy Birthday",
     finaleSub: "อยู่ฉลองวันเกิดด้วยกันทุกปีนะ",
-    musicMode: "musicbox",
+    musicMode: "song",
     fireworkSound: "classic",
     audioUrl: "",
     hideStudio: true
@@ -106,7 +106,7 @@ window.LOVE_THEMES = {
     letterSig: "รักเธอเสมอ จากเค้า",
     finaleTitle: "Happy Anniversary",
     finaleSub: "อยู่จับมือกันไปอีกนาน ๆ นะ",
-    musicMode: "piano",
+    musicMode: "song",
     fireworkSound: "classic",
     audioUrl: "",
     hideStudio: true
