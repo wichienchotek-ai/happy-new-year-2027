@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffe8f3" />
+  <title>มีอะไรอยากให้ดู... 🎀🤍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;500;600;700&family=Montserrat:wght@800;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-theme="newyear" data-palette="kitty">
+  <!-- Reusable Pink Ribbon Bow SVG -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="kitty-bow" viewBox="0 0 80 54">
+        <ellipse cx="21" cy="27" rx="17" ry="15" fill="#ff66a8" stroke="#5b183d" stroke-width="3.2" />
+        <ellipse cx="22" cy="24" rx="6.5" ry="5" fill="#ffc2df" opacity="0.75" />
+        <ellipse cx="59" cy="27" rx="17" ry="15" fill="#ff66a8" stroke="#5b183d" stroke-width="3.2" />
+        <ellipse cx="58" cy="24" rx="6.5" ry="5" fill="#ffc2df" opacity="0.75" />
+        <circle cx="40" cy="27" r="10" fill="#ff8cc0" stroke="#5b183d" stroke-width="3.2" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Ambient Background Layers -->
+  <div class="sky-backdrop" aria-hidden="true"></div>
+  <canvas id="bgCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" class="fx-canvas fx-canvas--front" aria-hidden="true"></canvas>
+
+  <!-- Floating Top Controls -->
+  <header class="top-controls">
+    <div class="top-controls__left">
+      <button id="btnOpenStudio" class="icon-pill" type="button" title="ปรับแต่งการ์ด & สร้างลิงก์แชร์">
+        <span class="icon-pill__ico">🎀</span>
+        <span class="icon-pill__label">ปรับแต่ง / แชร์</span>
+      </button>
+    </div>
+    <div class="top-controls__right">
+      <button id="btnSoundToggle" class="icon-circle" type="button" aria-label="เปิด/ปิดเสียง" title="เปิด/ปิดเสียง">
+        <span id="soundIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Scene Progress Dots -->
+  <nav class="scene-dots" id="sceneDots" aria-label="ขั้นตอน">
+    <button class="scene-dot is-active" data-goto="1" type="button" title="ฉีกปฏิทิน"></button>
+    <button class="scene-dot" data-goto="2" type="button" title="หน้าฉลอง"></button>
+    <button class="scene-dot" data-goto="3" type="button" title="เช็ดกระจก"></button>
+    <button class="scene-dot" data-goto="4" type="button" title="ดึงพลุกระดาษ"></button>
+    <button class="scene-dot" data-goto="5" type="button" title="จดหมาย"></button>
+    <button class="scene-dot" data-goto="6" type="button" title="ฉากจบ"></button>
+  </nav>
+
+  <!-- Main Interactive Stage -->
+  <main id="stage" class="stage">
+    <!-- ==================== SCENE 1: TEAR-OFF CALENDAR ==================== -->
+    <section id="scene-1" class="scene is-active" data-scene="1">
+      <p id="calIntroText" class="scene-kicker">มีอะไรอยากให้ดู...</p>
+
+      <div class="calendar-wrap" id="calendarWrap">
+        <!-- Cute Kitty Peeking Over the Calendar -->
+        <div class="kitty-peek kitty-only" aria-hidden="true">
+          <img class="kitty-peek__img" src="assets/kitty-peek.png" alt="" draggable="false" />
+        </div>
+
+        <div class="calendar-stack">
+          <div class="calendar-shadow-page"></div>
+          <div class="calendar-shadow-page calendar-shadow-page--2"></div>
+
+          <!-- Top Header Binding -->
+          <div class="calendar-binding">
+            <span class="calendar-ring"></span>
+            <span class="calendar-ring"></span>
+          </div>
+
+          <!-- Under Page (Revealed After Tear) -->
+          <div class="calendar-page calendar-page--next" id="calNextPage">
+            <div class="calendar-page__perforation"></div>
+            <div class="calendar-page__body">
+              <div id="calNextMonth" class="cal-month">มกราคม 2027</div>
+              <div id="calNextDay" class="cal-day cal-day--accent">1</div>
+              <div id="calNextWeekday" class="cal-weekday">วันศุกร์</div>
+              <div id="calNextNote" class="cal-note cal-note--accent">ปีใหม่แล้วนะ เธอ</div>
+            </div>
+          </div>
+
+          <!-- Top Draggable Page -->
+          <div class="calendar-page calendar-page--current" id="calCurrentPage" role="button" tabindex="0" aria-label="รูดฉีกปฏิทินลงมา">
+            <div class="calendar-page__perforation"></div>
+            <div class="calendar-page__body">
+              <div id="calPrevMonth" class="cal-month">ธันวาคม 2026</div>
+              <div id="calPrevDay" class="cal-day">31</div>
+              <div id="calPrevWeekday" class="cal-weekday">วันพฤหัสบดี</div>
+              <div id="calPrevNote" class="cal-note">วันสุดท้ายของปี</div>
+            </div>
+            <div class="calendar-drag-indicator" id="calDragHint">
+              <span class="drag-arrow">↓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p id="calHintText" class="scene-hint">เปิดเสียงด้วยนะ แล้วรูดฉีกปฏิทินลงมาเลย</p>
+      <button id="btnCalNext" class="pill-btn pill-btn--glass is-hidden" type="button">แตะเพื่อไปต่อ</button>
+    </section>
+
+    <!-- ==================== SCENE 2: GLITTER CELEBRATION SPLASH ==================== -->
+    <section id="scene-2" class="scene" data-scene="2">
+      <div class="celebrate-card">
+        <!-- Kitty Holding Pink Heart -->
+        <div class="kitty-splash kitty-only" aria-hidden="true">
+          <div class="kitty-splash__halo"></div>
+          <img class="kitty-splash__img" src="assets/kitty-heart.png" alt="" draggable="false" />
+        </div>
+
+        <div class="sparkle-heart cosmic-only" aria-hidden="true">
+          <svg viewBox="0 0 120 110" class="sparkle-heart__svg">
+            <defs>
+              <linearGradient id="heartGlowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd6e7" />
+                <stop offset="50%" stop-color="#ff6ea8" />
+                <stop offset="100%" stop-color="#ffd27d" />
+              </linearGradient>
+              <filter id="softGlow">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <path class="sparkle-heart__outline" d="M60 96 C25 70 10 50 10 31 C10 16 22 6 36 6 C46 6 55 12 60 21 C65 12 74 6 84 6 C98 6 110 16 110 31 C110 50 95 70 60 96 Z" fill="none" stroke="url(#heartGlowGrad)" stroke-width="3.5" stroke-dasharray="3 6" stroke-linecap="round" filter="url(#softGlow)" />
+            <path class="sparkle-heart__fill" d="M60 88 C30 65 17 48 17 32 C17 20 26 12 37 12 C46 12 54 17 60 26 C66 17 74 12 83 12 C94 12 103 20 103 32 C103 48 90 65 60 88 Z" fill="url(#heartGlowGrad)" opacity="0.28" />
+          </svg>
+        </div>
+
+        <h1 id="splashScript" class="script-title">Happy New Year</h1>
+        <div id="splashBig" class="glitter-year" data-text="2027">2027</div>
+        <p id="splashSub" class="splash-subtitle">สวัสดีปีใหม่นะ เธอ</p>
+      </div>
+
+      <button id="btnSplashNext" class="pill-btn pill-btn--glass scene-bottom-btn" type="button">แตะเพื่อไปต่อ</button>
+    </section>
+
+    <!-- ==================== SCENE 3: WIPE THE FOGGY GLASS ==================== -->
+    <section id="scene-3" class="scene scene--full" data-scene="3">
+      <!-- Message Revealed Beneath the Fog -->
+      <div class="fog-reveal-content" id="fogRevealContent">
+        <div class="kitty-fog-badge kitty-only" aria-hidden="true">
+          <img class="kitty-fog-badge__img" src="assets/kitty-bear.png" alt="" draggable="false" />
+        </div>
+        <div class="glow-heart-badge cosmic-only" aria-hidden="true">🤍</div>
+        <p id="fogLine1" class="fog-line-1">ปี 2026 ที่ผ่านมา</p>
+        <p id="fogLine2" class="fog-line-2">เรื่องที่ดีที่สุดของเค้า</p>
+        <h2 id="fogLine3" class="fog-line-3">คือการมีเธอ</h2>
+      </div>
+
+      <!-- Interactive Frosted Glass Canvas -->
+      <canvas id="fogCanvas" class="fog-canvas"></canvas>
+
+      <!-- Hint Overlay on Top of Fog -->
+      <div id="fogHintOverlay" class="fog-hint-overlay" aria-hidden="true">
+        <svg class="fog-hint-bow kitty-only" viewBox="0 0 80 54"><use href="#kitty-bow" /></svg>
+        <div class="fog-hint-heart cosmic-only">♡</div>
+        <p id="fogHintText" class="fog-hint-text">ลองใช้นิ้วเช็ดกระจกดูสิ</p>
+      </div>
+
+      <button id="btnFogNext" class="pill-btn pill-btn--glass scene-bottom-btn is-hidden" type="button">แตะเพื่อไปต่อ</button>
+    </section>
+
+    <!-- ==================== SCENE 4: PULL THE PARTY POPPER ==================== -->
+    <section id="scene-4" class="scene" data-scene="4">
+      <p id="popperHintText" class="popper-title">ดึงเชือกลงมาเลย</p>
+
+      <div class="popper-stage" id="popperStage">
+        <div class="popper-rig" id="popperRig">
+          <!-- Party Popper Cone SVG (Strawberry Pink & Pure White Stripes) -->
+          <div class="popper-cone-wrap" id="popperCone">
+            <svg viewBox="0 0 120 175" class="popper-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="coneBase" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ffd6eb" />
+                  <stop offset="50%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#ffb3d9" />
+                </linearGradient>
+                <linearGradient id="coneStripe" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ff5ca8" />
+                  <stop offset="50%" stop-color="#ff85c0" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
+                <clipPath id="coneClip">
+                  <polygon points="22,22 98,22 60,156" />
+                </clipPath>
+              </defs>
+              <!-- Rim -->
+              <ellipse cx="60" cy="22" rx="38" ry="11" fill="#ec4899" stroke="#ffffff" stroke-width="3.2" />
+              <ellipse cx="60" cy="22" rx="30" ry="6.5" fill="#9d174d" />
+              <!-- Cone Body -->
+              <polygon points="22,22 98,22 60,156" fill="url(#coneBase)" />
+              <!-- Festive Stripes -->
+              <g clip-path="url(#coneClip)">
+                <rect x="10" y="38" width="100" height="16" fill="url(#coneStripe)" transform="rotate(-8 60 46)" />
+                <rect x="10" y="74" width="100" height="15" fill="url(#coneStripe)" transform="rotate(-8 60 82)" />
+                <rect x="10" y="108" width="100" height="14" fill="url(#coneStripe)" transform="rotate(-8 60 115)" />
+              </g>
+              <!-- Cute Bow Sticker on Cone -->
+              <use href="#kitty-bow" x="41" y="54" width="38" height="26" class="kitty-only" />
+              <!-- Cone outline -->
+              <polygon points="22,22 98,22 60,156" fill="none" stroke="#ff85c0" stroke-width="2.4" />
+              <!-- Tip cap -->
+              <circle cx="60" cy="158" r="7" fill="#ff66a8" stroke="#ffffff" stroke-width="2.2" />
+            </svg>
+          </div>
+
+          <!-- Elastic Pull String -->
+          <div class="popper-string" id="popperString"></div>
+
+          <!-- Pull Handle (Kitty Waving Charm in Kitty Mode) -->
+          <button class="popper-handle" id="popperHandle" type="button" aria-label="ดึงเชือกพลุกระดาษลงมา">
+            <img class="popper-handle__kitty kitty-only" src="assets/kitty-wave.png" alt="" draggable="false" />
+            <span class="popper-handle__ring cosmic-only"></span>
+            <span class="popper-handle__pulse"></span>
+          </button>
+        </div>
+      </div>
+
+      <p class="scene-hint popper-subhint" id="popperSubHint">จับน้องคิตตี้แล้วลากลงด้านล่างนะ ↓</p>
+    </section>
+
+    <!-- ==================== SCENE 5: TYPEWRITER SCROLL LETTER ==================== -->
+    <section id="scene-5" class="scene" data-scene="5">
+      <p id="letterHeader" class="scroll-header">มีจดหมายมาด้วยนะ</p>
+
+      <div class="scroll-container" id="scrollContainer">
+        <!-- Charmmy Kitty Sticker on Top Right Corner of Scroll -->
+        <img class="scroll-kitty-sticker kitty-only" src="assets/kitty-charmmy.png" alt="" draggable="false" aria-hidden="true" />
+
+        <div class="scroll-roller scroll-roller--top">
+          <span class="scroll-knob scroll-knob--left"></span>
+          <span class="scroll-knob scroll-knob--right"></span>
+        </div>
+
+        <div class="scroll-paper" id="scrollPaper">
+          <div class="scroll-paper__inner">
+            <div id="letterGreeting" class="letter-greeting"></div>
+            <div id="letterBody" class="letter-body"></div>
+            <div id="letterSignature" class="letter-signature"></div>
+          </div>
+        </div>
+
+        <div class="scroll-roller scroll-roller--bottom">
+          <span class="scroll-knob scroll-knob--left"></span>
+          <span class="scroll-knob scroll-knob--right"></span>
+        </div>
+      </div>
+
+      <button id="btnLetterNext" class="pill-btn pill-btn--glass scene-bottom-btn is-hidden" type="button">แตะเพื่อไปต่อ</button>
+    </section>
+
+    <!-- ==================== SCENE 6: FLOATING LANTERNS FINALE ==================== -->
+    <section id="scene-6" class="scene" data-scene="6">
+      <div class="finale-card">
+        <!-- Kitty Holding Heart in Finale -->
+        <div class="kitty-finale kitty-only" aria-hidden="true">
+          <div class="finale-heart__glow"></div>
+          <img class="kitty-finale__img" src="assets/kitty-heart.png" alt="" draggable="false" />
+        </div>
+
+        <div class="finale-heart cosmic-only" aria-hidden="true">
+          <div class="finale-heart__glow"></div>
+          <svg viewBox="0 0 120 110" class="finale-heart__svg">
+            <defs>
+              <radialGradient id="finaleHeartFill" cx="50%" cy="42%" r="60%">
+                <stop offset="0%" stop-color="#fff0f6" />
+                <stop offset="45%" stop-color="#ff7eb3" />
+                <stop offset="100%" stop-color="#d946ef" />
+              </radialGradient>
+            </defs>
+            <path d="M60 95 C26 70 12 50 12 31 C12 17 23 7 37 7 C47 7 55 13 60 22 C65 13 73 7 83 7 C97 7 108 17 108 31 C108 50 94 70 60 95 Z" fill="url(#finaleHeartFill)" opacity="0.88" />
+            <path d="M60 100 C22 72 6 51 6 30 C6 14 19 3 35 3 C46 3 55 9 60 19 C65 9 74 3 85 3 C101 3 114 14 114 30 C114 51 98 72 60 100 Z" fill="none" stroke="#ffd8eb" stroke-width="2.6" stroke-dasharray="2.5 5.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <h1 id="finaleTitle" class="script-title script-title--finale">Happy New Year 2027</h1>
+        <p id="finaleSubtitle" class="finale-subtitle">ปีนี้ก็อยู่ด้วยกันนะ</p>
+        <p id="finaleSign" class="finale-sign">รักนะ จากเค้า</p>
+
+        <div class="finale-actions">
+          <button id="btnReplay" class="pill-btn pill-btn--gold" type="button">ดูอีกครั้ง</button>
+        </div>
+
+        <button id="btnMakeOwn" class="make-own-link" type="button">🎀 สร้างการ์ดแบบนี้ให้คนพิเศษ</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STUDIO CUSTOMIZER DRAWER ==================== -->
+  <div id="studioBackdrop" class="studio-backdrop is-hidden" aria-hidden="true"></div>
+  <aside id="studioDrawer" class="studio-drawer" aria-label="ปรับแต่งการ์ด">
+    <div class="studio-drawer__header">
+      <div>
+        <h2 class="studio-title">🎀 สตูดิโอสร้างการ์ด</h2>
+        <p class="studio-sub">เปลี่ยนโทนสี เลือกธีม แก้ข้อความ แล้วคัดลอกลิงก์ส่งให้คนพิเศษได้เลย</p>
+      </div>
+      <button id="btnCloseStudio" class="studio-close" type="button" aria-label="ปิด">✕</button>
+    </div>
+
+    <div class="studio-drawer__body">
+      <!-- Palette Style Selector (Pink-White Kitty vs Cosmic Night) -->
+      <div class="studio-section">
+        <label class="studio-label">สไตล์สี & คาแรกเตอร์</label>
+        <div class="palette-grid">
+          <button type="button" class="theme-chip is-active" data-palette-pick="kitty">
+            <span class="theme-chip__ico">🎀</span>
+            <span class="theme-chip__name">ชมพูขาวคิตตี้</span>
+            <span class="theme-chip__desc">สว่างสดใส น่ารัก</span>
+          </button>
+          <button type="button" class="theme-chip" data-palette-pick="cosmic">
+            <span class="theme-chip__ico">🌌</span>
+            <span class="theme-chip__name">ม่วงกลางคืน</span>
+            <span class="theme-chip__desc">เหมือนคลิปต้นฉบับ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theme Preset Selector -->
+      <div class="studio-section">
+        <label class="studio-label">1. เลือกธีมเทศกาล / โอกาส</label>
+        <div class="theme-grid" id="themeGrid">
+          <button type="button" class="theme-chip is-active" data-theme-pick="newyear">
+            <span class="theme-chip__ico">🎆</span>
+            <span class="theme-chip__name">ปีใหม่ 2027</span>
+            <span class="theme-chip__desc">เค้าดาวน์</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-pick="birthday">
+            <span class="theme-chip__ico">🎂</span>
+            <span class="theme-chip__name">วันเกิด</span>
+            <span class="theme-chip__desc">หวานอบอุ่น</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-pick="anniversary">
+            <span class="theme-chip__ico">💍</span>
+            <span class="theme-chip__name">วันครบรอบ</span>
+            <span class="theme-chip__desc">โรแมนติก</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Scene Jump -->
+      <div class="studio-section">
+        <label class="studio-label">พรีวิวฉากที่ต้องการทันที</label>
+        <div class="jump-row">
+          <button type="button" class="jump-btn" data-jump="1">1. ปฏิทิน</button>
+          <button type="button" class="jump-btn" data-jump="2">2. หน้าฉลอง</button>
+          <button type="button" class="jump-btn" data-jump="3">3. เช็ดกระจก</button>
+          <button type="button" class="jump-btn" data-jump="4">4. ดึงพลุ</button>
+          <button type="button" class="jump-btn" data-jump="5">5. จดหมาย</button>
+          <button type="button" class="jump-btn" data-jump="6">6. โคมลอย</button>
+        </div>
+      </div>
+
+      <!-- Names -->
+      <div class="studio-section">
+        <label class="studio-label">2. ชื่อคนพิเศษ & ชื่อผู้ส่ง</label>
+        <div class="form-row-2">
+          <div class="field">
+            <span>เรียกอีกฝ่ายว่า</span>
+            <input id="inpToName" type="text" placeholder="เช่น เธอ, น้องฟ้า" />
+          </div>
+          <div class="field">
+            <span>ลงชื่อผู้ส่ง</span>
+            <input id="inpFromName" type="text" placeholder="เช่น เค้า, พี่นนท์" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 1: Calendar -->
+      <div class="studio-section">
+        <label class="studio-label">3. ฉากปฏิทิน (แผ่นหน้า → แผ่นหลัง)</label>
+        <div class="field">
+          <span>ข้อความหัวด้านบน</span>
+          <input id="inpCalIntro" type="text" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <span>เดือน/ปี (แผ่นแรก)</span>
+            <input id="inpPrevMonth" type="text" />
+          </div>
+          <div class="field">
+            <span>เลขวัน (แผ่นแรก)</span>
+            <input id="inpPrevDay" type="text" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <span>วันในสัปดาห์ (แผ่นแรก)</span>
+            <input id="inpPrevWeekday" type="text" />
+          </div>
+          <div class="field">
+            <span>คำโปรย (แผ่นแรก)</span>
+            <input id="inpPrevNote" type="text" />
+          </div>
+        </div>
+        <hr class="studio-divider" />
+        <div class="form-row-2">
+          <div class="field">
+            <span>เดือน/ปี (หลังฉีก)</span>
+            <input id="inpNextMonth" type="text" />
+          </div>
+          <div class="field">
+            <span>เลขวัน (หลังฉีก)</span>
+            <input id="inpNextDay" type="text" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <span>วันในสัปดาห์ (หลังฉีก)</span>
+            <input id="inpNextWeekday" type="text" />
+          </div>
+          <div class="field">
+            <span>คำโปรย (หลังฉีก)</span>
+            <input id="inpNextNote" type="text" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 2: Splash -->
+      <div class="studio-section">
+        <label class="studio-label">4. ฉากฉลอง (ตัวอักษรกลิตเตอร์)</label>
+        <div class="form-row-2">
+          <div class="field">
+            <span>หัวข้ออังกฤษ</span>
+            <input id="inpSplashScript" type="text" />
+          </div>
+          <div class="field">
+            <span>ตัวเลข/คำเด่นกลิตเตอร์</span>
+            <input id="inpSplashBig" type="text" />
+          </div>
+        </div>
+        <div class="field">
+          <span>คำอวยพรด้านล่าง</span>
+          <input id="inpSplashSub" type="text" />
+        </div>
+      </div>
+
+      <!-- Scene 3: Fog Reveal -->
+      <div class="studio-section">
+        <label class="studio-label">5. ฉากเช็ดกระจกฝ้า</label>
+        <div class="field">
+          <span>บรรทัดบน (ตัวเล็ก)</span>
+          <input id="inpFog1" type="text" />
+        </div>
+        <div class="field">
+          <span>บรรทัดกลาง</span>
+          <input id="inpFog2" type="text" />
+        </div>
+        <div class="field">
+          <span>บรรทัดไฮไลต์</span>
+          <input id="inpFog3" type="text" />
+        </div>
+      </div>
+
+      <!-- Scene 5: Scroll Letter -->
+      <div class="studio-section">
+        <label class="studio-label">6. ฉากจดหมายม้วนกระดาษ</label>
+        <div class="field">
+          <span>หัวข้อด้านบนม้วน</span>
+          <input id="inpLetterHeader" type="text" />
+        </div>
+        <div class="field">
+          <span>คำขึ้นต้น</span>
+          <input id="inpLetterGreeting" type="text" />
+        </div>
+        <div class="field">
+          <span>ข้อความในจดหมาย (ขึ้นบรรทัดใหม่ได้)</span>
+          <textarea id="inpLetterBody" rows="6"></textarea>
+        </div>
+        <div class="field">
+          <span>คำลงท้าย</span>
+          <input id="inpLetterSig" type="text" />
+        </div>
+      </div>
+
+      <!-- Scene 6: Finale -->
+      <div class="studio-section">
+        <label class="studio-label">7. ฉากจบโคมลอย</label>
+        <div class="field">
+          <span>หัวข้อใหญ่ฉากจบ</span>
+          <input id="inpFinaleTitle" type="text" />
+        </div>
+        <div class="field">
+          <span>ข้อความซึ้ง ๆ ด้านล่าง</span>
+          <input id="inpFinaleSub" type="text" />
+        </div>
+      </div>
+
+      <!-- Music & Share Options -->
+      <div class="studio-section">
+        <label class="studio-label">8. เสียงเพลง & ตัวเลือกตอนส่งลิงก์</label>
+        <div class="field">
+          <span>สไตล์เสียงประกอบ</span>
+          <select id="inpMusicMode">
+            <option value="musicbox">🎵 กล่องดนตรีโรแมนติก (ในตัว ไม่ต้องใช้ไฟล์)</option>
+            <option value="piano">🎹 เปียโนอบอุ่นนุ่มนวล (ในตัว)</option>
+            <option value="custom">🔗 ใช้ลิงก์ไฟล์เพลง MP3 ของตัวเอง</option>
+            <option value="none">🔇 เฉพาะเอฟเฟกต์เสียง (ไม่มีดนตรี)</option>
+          </select>
+        </div>
+        <div class="field is-hidden" id="customAudioWrap">
+          <span>ลิงก์ไฟล์เพลง (.mp3 / .m4a)</span>
+          <input id="inpAudioUrl" type="url" placeholder="https://example.com/song.mp3" />
+        </div>
+        <div class="field">
+          <span>เสียงพลุ (เลือกสไตล์ได้)</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="inpFireworkSound" style="flex:1;">
+              <option value="classic">🎆 พลุจริงบึ้ม + แตกแป๊ะ ๆ (มาตรฐาน)</option>
+              <option value="grand">💥 พลุใหญ่เบสหนัก (อลังการ)</option>
+              <option value="sparkle">✨ พลุประกายวิ้ง ๆ (น่ารักละมุน)</option>
+              <option value="pop">🎉 พลุเป๊าะแป๊ะรัว ๆ (สนุกสดใส)</option>
+              <option value="whistle">🚀 พลุหวีดพุ่งขึ้นฟ้า (วี้ด... ปุ้ง!)</option>
+              <option value="mute">🔇 ปิดเสียงพลุ</option>
+            </select>
+            <button id="btnTestFirework" class="jump-btn" type="button" style="white-space:nowrap;padding:9px 12px;">🔊 ลองฟัง</button>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input id="inpHideStudio" type="checkbox" checked />
+          <span>ซ่อนปุ่ม "ปรับแต่ง" เมื่อเปิดจากลิงก์แชร์ (ให้คนรับเห็นเฉพาะการ์ดสวย ๆ)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="studio-drawer__footer">
+      <button id="btnCopyShareLink" class="studio-btn studio-btn--primary" type="button">🔗 คัดลอกลิงก์แชร์</button>
+      <button id="btnExportHtml" class="studio-btn studio-btn--secondary" type="button">💾 ดาวน์โหลดไฟล์ HTML</button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script defer src="js/themes.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/effects.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
